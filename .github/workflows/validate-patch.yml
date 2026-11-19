@@ -8,7 +8,7 @@ on:
       - "patches/**"
       - ".github/workflows/**"
 jobs:
-  syntax:
+  apply-patch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,3 +17,12 @@ jobs:
           python-version: "3.x"
       - name: Check patcher syntax
         run: python -m py_compile tools/apply-automatic-recording.py
+      - name: Fetch Android 14 Dialer baseline
+        run: git clone --depth 1 --branch lineage-21.0 https://github.com/LineageOS/android_packages_apps_Dialer.git "$RUNNER_TEMP/dialer"
+      - name: Apply optional automatic recording patch
+        run: python tools/apply-automatic-recording.py "$RUNNER_TEMP/dialer"
+      - name: Check patch whitespace and summarize changes
+        run: |
+          git -C "$RUNNER_TEMP/dialer" diff --check
+          git -C "$RUNNER_TEMP/dialer" diff --stat
+          test -f "$RUNNER_TEMP/dialer/java/com/android/dialer/app/res/values/call_recording_autostart.xml"
