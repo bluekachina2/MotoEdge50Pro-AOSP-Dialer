@@ -220,7 +220,6 @@ replace_once(settings,
 xml = "java/com/android/dialer/app/res/xml/sound_settings.xml"
 replace_once(xml,
     """        <ListPreference
-            android:defaultValue="0"
             android:entries="@array/call_recording_encoder_entries"
             android:entryValues="@array/call_recording_encoder_values"
             android:key="@string/call_recording_format_key"
@@ -230,7 +229,6 @@ replace_once(xml,
 
 """,
     """        <ListPreference
-            android:defaultValue="0"
             android:entries="@array/call_recording_encoder_entries"
             android:entryValues="@array/call_recording_encoder_values"
             android:key="@string/call_recording_format_key"
