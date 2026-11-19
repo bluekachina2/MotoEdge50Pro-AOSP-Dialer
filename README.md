@@ -6,17 +6,18 @@ Root environment: Magisk 31.0
 
 ## Goal
 
-Prepare an Android 14-compatible AOSP/LineageOS Dialer port with **manual recording and an optional, user-controlled automatic recording mode**.
+Prepare an Android 14-compatible AOSP/LineageOS Dialer port with manual recording and optional, user-controlled automatic recording.
 
 Recording behavior:
 - Manual recording remains available from the in-call record control.
-- Automatic recording is **off by default** and only activates after the user explicitly enables it in settings.
-- If implemented, offer clearly labeled modes such as all calls or selected contacts, subject to what the Android 14 source supports.
-- Show a clear in-call recording indicator and notification for manual and automatic recordings.
-- Save recordings locally and provide playback and deletion controls.
-- Provide a straightforward way to disable automatic recording at any time.
+- Automatic recording is off by default and only activates after the user explicitly enables it in settings.
+- The first implementation targets all eligible active calls; selected-contact rules are not implemented yet.
+- Keep a visible in-call recording state and verify notification behavior on the target device.
+- Save recordings locally using the baseline Dialer recording datastore; provide playback and deletion through supported baseline UI.
+- No upload; sharing/export must require an explicit user action.
+- Include a consent warning and respect the source's country allowlist.
 
-## Current device baseline
+## Device baseline
 
 - Current default dialer: `com.google.android.dialer`
 - Google Dialer version: `128.0.628175044` (versionCode 16143168; targetSdk 34)
@@ -25,27 +26,27 @@ Recording behavior:
 
 ## Porting approach
 
-Use the Android 14 / LineageOS 21.0 Dialer baseline and selectively backport the required Axion/AOSP call-recording UI and implementation. Axion's newer branches target newer Android platform versions and should not be treated as drop-in Android 14 sources.
+Use the Android 14 / LineageOS 21.0 Dialer baseline and selectively backport required Axion/AOSP call-recording behavior. Axion's newer branches target newer Android platform versions and are not drop-in Android 14 sources.
 
-The recording audio source configured by newer Axion source is `VOICE_CALL` (source value 4). Whether two-way call audio can actually be captured on this Motorola stock firmware depends on its audio HAL, framework policy, and SELinux rules; this must be tested on-device. A visible record control does not guarantee working two-way audio.
+The initial automatic-recording patch enables the existing recording implementation, adds an opt-in switch (off by default), preserves the manual control, queues recording requests while the recorder service binds, and uses the existing country allowlist. It retains MIC audio source (1) pending device-specific testing.
 
 ## Privacy and user controls
 
 - Automatic recording is disabled on first install and remains disabled unless the user explicitly opts in.
-- Clearly display the selected automatic-recording mode in settings; updates must not silently enable it.
-- Keep a visible in-call indicator and notification while recording.
-- Explain applicable call-recording consent requirements; users are responsible for ensuring required parties are informed and any required consent is obtained.
-- Keep recordings local; do not upload them. Sharing/export should require an explicit user action.
-- Allow users to stop recordings where supported, disable automatic recording, and delete saved recordings.
+- Enabling automatic recording requires confirming a consent warning.
+- Recordings remain local; do not upload them.
+- Users must be able to disable automatic recording and delete recordings.
+- Users are responsible for ensuring required parties are informed and any required consent is obtained.
 
 ## Acceptance criteria
 
-- Test manual recording independently from each automatic mode.
-- Verify automatic recording is off by default and starts only according to the user's explicit selection.
-- Verify notification visibility, local file creation, playback, deletion, reboot behavior, and uninstall/rollback.
+- Compile against the Android 14 / LineageOS 21.0 platform.
+- Test manual recording independently from automatic recording.
+- Verify automatic recording is off by default and starts only after explicit opt-in.
+- Verify notification/indicator visibility, local file creation, playback, deletion, reboot behavior, and uninstall/rollback.
 - Test whether both sides of a call are audible on this exact firmware; do not claim two-way recording works until verified.
 - Check applicable local laws and carrier/device restrictions before enabling recording.
 
 ## Status
 
-Repository access is confirmed. This is project documentation and requirements only; no APK or Magisk module has been built or tested yet.
+The Android 14 patcher is maintained on branch `android-14-port`. GitHub Actions validates patch application and source hygiene. No APK or Magisk module has been compiled or device-tested yet; selected-contact rules and enhanced persistent notification work remain outstanding.
