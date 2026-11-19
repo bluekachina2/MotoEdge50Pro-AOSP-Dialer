@@ -49,4 +49,4 @@ The initial automatic-recording patch enables the existing recording implementat
 
 ## Status
 
-The Android 14 patcher is maintained on branch `android-14-port`. GitHub Actions validates patch application and source hygiene. No APK or Magisk module has been compiled or device-tested yet; selected-contact rules and enhanced persistent notification work remain outstanding.
+The Android 14 patcher and `tools/build-dialer-in-lineage.sh` build helper are maintained on branch `android-14-port`. The helper applies the patch and invokes `m Dialer` inside an already-synced LineageOS 21.0 Android 14 tree after the caller selects a valid lunch product. It does not fetch the platform tree, create a firmware product, or produce a Magisk module. No APK has been compiled or device-tested yet; selected-contact rules and enhanced persistent notification work remain outstanding.
