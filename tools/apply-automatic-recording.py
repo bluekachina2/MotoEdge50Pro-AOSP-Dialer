@@ -117,9 +117,27 @@ edit(call_recorder, [
     final String prefName = context.getPackageName() + "_preferences";
     final SharedPreferences prefs = context.createDeviceProtectedStorageContext()
         .getSharedPreferences(prefName, Context.MODE_MULTI_PROCESS);
-    return prefs.getBoolean(context.getString(R.string.call_recording_autostart_key), false);
+    return prefs.getBoolean(context.getString(R.string.call_recording_autostart_key), false)
+        && canRecordInCurrentCountry();
   }
 """, "automatic start/stop call-list handling"),
+    ("""  @Override
+  public void onDisconnect(final DialerCall call) {
+    CallRecording active = getActiveRecording();
+    if (active != null && TextUtils.equals(call.getNumber(), active.phoneNumber)) {
+      // finish the current recording if the call gets disconnected
+      finishRecording();
+    }
+
+""", """  @Override
+  public void onDisconnect(final DialerCall call) {
+    String activePhoneNumber = getActiveRecordingPhoneNumber();
+    if (activePhoneNumber != null && TextUtils.equals(call.getNumber(), activePhoneNumber)) {
+      // Finish an active or still-pending recording when the call disconnects.
+      finishRecording();
+    }
+
+""", "clear pending recording on disconnect"),
 ])
 
 settings = "java/com/android/dialer/app/settings/SoundSettingsFragment.java"
@@ -175,7 +193,7 @@ edit(settings, [
           .setTitle(R.string.call_recording_autostart_warning_title)
           .setMessage(R.string.call_recording_autostart_warning_message)
           .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-            // The preference framework persists the opted-in value after this callback.
+            callRecordAutostart.setChecked(true);
           })
           .setNegativeButton(android.R.string.cancel, (dialog, which) -> callRecordAutostart.setChecked(false))
           .show();
